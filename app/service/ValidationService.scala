@@ -16,8 +16,9 @@
 
 package service
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.{JsonNode, ObjectMapper}
+import tools.jackson.core.StreamReadFeature
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
 import com.networknt.schema.{Error, InputFormat, Schema, SchemaRegistry, SpecificationVersion}
 import models.{DesValidationError, FailedValidation, SuccessfulValidation, ValidationResult}
 import play.api.Logging
@@ -85,11 +86,11 @@ class Validator(schema: Schema) extends Logging {
       DesValidationError(message, if (location == "") "/" else location)
     }
 
-  private def doNotAllowDuplicatedProperties(jsonNodeAsString: String): JsonNode = {
-    val objectMapper: ObjectMapper = new ObjectMapper()
-    objectMapper.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-    objectMapper.readTree(jsonNodeAsString)
-
-  }
+  private def doNotAllowDuplicatedProperties(jsonNodeAsString: String): JsonNode =
+    JsonMapper
+      .builder()
+      .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+      .build()
+      .readTree(jsonNodeAsString)
 
 }
